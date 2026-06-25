@@ -9,26 +9,24 @@ from models import Halfaj
 class FelhasznaloBase(BaseModel):
     name: str
 
-# Ezt várjuk a React-től (POST kérés)
 class FelhasznaloCreate(FelhasznaloBase):
     pass
 
-# Ezt küldjük vissza a React-nek (Válasz)
 class FelhasznaloResponse(FelhasznaloBase):
     id: int
 
     class Config:
-        from_attributes = True # Ez mondja meg, hogy SQLAlchemy modellből is tudjon olvasni
+        from_attributes = True
 
 # ==========================================
-# 2. NAP SCHEMÁK (Horgászat napja és helyszíne)
+# 2. NAP SCHEMÁK
 # ==========================================
 class NapBase(BaseModel):
     datum: datetime
     helyszin: str
 
 class NapCreate(NapBase):
-    felhasznalo_id: int # Tudnunk kell, ki horgászott
+    felhasznalo_id: int
 
 class NapResponse(NapBase):
     id: int
@@ -38,22 +36,23 @@ class NapResponse(NapBase):
         from_attributes = True
 
 # ==========================================
-# 3. HAL SCHEMÁK (A konkrét fogás)
+# 3. HAL SCHEMÁK
 # ==========================================
 class HalBase(BaseModel):
     fajta: Halfaj
     kg: float
     hossz: float
-    kep: Optional[str] = None # Az Optional azt jelenti, hogy nem kötelező megadni
-    kifogas_ideje: datetime
-    aktualis_idojaras: Optional[str] = None
+    kep: Optional[str] = None
+    # KIVETTÜK A KIFOGÁS IDEJÉT INNEN, MERT MÁR NEM KÉRJÜK BE A FELHASZNÁLÓTÓL!
 
 class HalCreate(HalBase):
-    nap_id: int # Tudnunk kell, melyik napon fogták
+    nap_id: int
 
 class HalResponse(HalBase):
     id: int
     nap_id: int
+    aktualis_idojaras: Optional[str] = None
+    kifogas_ideje: datetime # HOZZÁADTUK IDE, HOGY A VÁLASZBAN LÁSSUK MIKOR LETT RÖGZÍTVE
 
     class Config:
         from_attributes = True
